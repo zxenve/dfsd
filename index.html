@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cards</title>
+</head>
+
+<body>
+    <h1>Black Jack</h1>
+    <p>Don't go over 21</p>
+
+    <button onclick="NewDeck()">Start Game</button>
+    <p id="GameID"></p>
+
+    <div id="dealerCards">
+        <p>Dealer's Hand</p>
+    </div>
+    <div id="playerCards">
+        <p>Your Hand</p>
+        <p id="cardValue">Value : </p>
+    </div>
+
+
+    <button onclick="DrawCard('playerCards')">Draw Card</button>
+
+    <script>
+        let currentDeckId;
+        let cardValues = 0;
+
+        function NewDeck() {
+            fetch("https://deckofcardsapi.com/api/deck/new/shuffle/?deck_count=1")
+                .then(response => response.json())
+                .then(data => {
+                    currentDeckId = data.deck_id;
+
+                    console.log(currentDeckId);
+
+                    document.getElementById("GameID").innerText =
+                        "Game Started " + currentDeckId;
+
+                    ServeHand();
+                });
+        }
+
+        function DrawCard(target) {
+            let urlLink =
+                "https://deckofcardsapi.com/api/deck/" +
+                currentDeckId +
+                "/draw/?count=1";
+
+            fetch(urlLink)
+                .then(response => response.json())
+                .then(data => {
+
+                    let img = document.createElement("img");
+                    img.src = data.cards[0].image;
+                    img.style.width = "100px";
+
+                    if (target === "playerCards") {
+                        document.getElementById(target).appendChild(img);
+                        let val = data.cards[0].value;
+                        if (val = "JACK", "QUEEN", "KING") {
+                            val = 10;
+                        }
+                        else if (val = "ACE") {
+                            if (cardValues >= 11) {
+                                val = 1;
+                            }
+                            else {
+                                val = 11;
+                            }
+                        }
+                        cardValues = cardValues + val;
+                        console.log("val : " + val);
+                        console.log(cardValues)
+                        document.getElementById("cardValue").innerHTML = "Your card" + cardValues
+                    }
+                    else {
+                        img.src = "https://deckofcardsapi.com/static/img/back.png";
+                        document.getElementById(target).appendChild(img);
+                    }
+                });
+        }
+
+        function ServeHand() {
+            DrawCard("dealerCards");
+            DrawCard("playerCards");
+            DrawCard("dealerCards");
+            DrawCard("playerCards");
+        }
+    </script>
+</body>
+
+</html>
